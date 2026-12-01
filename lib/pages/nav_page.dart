@@ -3,6 +3,8 @@ import 'package:iforum/widget/build_comentario.dart';
 import '../widget/build_text.dart';
 import '/domain/noticia.dart';
 import '/cores.dart';
+import 'package:provider/provider.dart';
+import '/provider/noticia_provider.dart';
 
 class NavPage extends StatefulWidget {
   final Noticia noticia;
@@ -16,6 +18,7 @@ class NavPage extends StatefulWidget {
 class _NavPageState extends State<NavPage> {
   @override
   Widget build(BuildContext context) {
+    final salva = context.watch<NoticiaFavoritaProvider>().isSalva(widget.noticia);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -105,9 +108,17 @@ class _NavPageState extends State<NavPage> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () {},
-                            icon: const Icon(
-                              Icons.flag_outlined,
+                            onPressed: () {
+                              context.read<NoticiaFavoritaProvider>().alternar(widget.noticia);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(salva ? 'Removida dos salvos' : 'Notícia salva!'),
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
+                            },
+                            icon: Icon(
+                              salva ? Icons.bookmark : Icons.bookmark_border,
                               color: Colors.white,
                             ),
                           ),
