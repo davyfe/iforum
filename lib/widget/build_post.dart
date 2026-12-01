@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '/domain/post.dart';
 import '/pages/map_page.dart';
-import '/locais.dart';
+import '/pages/detail_page.dart';
 import '/cores.dart';
 import 'build_interaction.dart';
 import 'build_text.dart';
@@ -16,10 +18,55 @@ class BuildPost extends StatefulWidget {
 }
 
 class _BuildPostState extends State<BuildPost> {
+  Post get post => widget.post;
+
+  // Abre o mapa no local do post
+  Future<void> _abrirMapa() async {
+    LatLng? ponto;
+
+    if (post.temLocal) {
+      // Já tem coordenadas salvas
+      ponto = LatLng(post.latitude!, post.longitude!);
+    } else {
+      // Converte o texto do local em coordenadas (geocoding)
+      try {
+        final Geocoding geocoding = Geocoding();
+        List<Location> locations =
+        await geocoding.locationFromAddress(post.local);
+        ponto = LatLng(locations[0].latitude, locations[0].longitude);
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível encontrar o local.')),
+        );
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MapPage(
+          location: ponto!,
+          titulo: post.local,
+          descricao: post.local,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DetailPage(post: post),
+          ),
+        );
+      },
       child: Column(
         children: [
           Container(
@@ -36,37 +83,39 @@ class _BuildPostState extends State<BuildPost> {
                   children: [
                     CircleAvatar(radius: 12, backgroundColor: Cores.avatar),
                     const SizedBox(width: 9),
-                    BuildText(widget.post.autor, bold: true),
+                    BuildText(post.autor, bold: true),
                     const SizedBox(width: 10),
-                    BuildText(widget.post.tempo),
+                    BuildText(post.tempo),
                     const Spacer(),
                     const Icon(Icons.more_horiz),
                   ],
                 ),
                 const SizedBox(height: 5),
-                _buildLocal(),
-                const SizedBox(height: 5),
+                if (post.local.isNotEmpty) ...[
+                  _buildLocal(),
+                  const SizedBox(height: 5),
+                ],
                 BuildText(
-                  widget.post.titulo,
+                  post.titulo,
                   size: 20,
                   bold: true,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (widget.post.conteudo.isNotEmpty) ...[
+                if (post.conteudo.isNotEmpty) ...[
                   const SizedBox(height: 5),
                   BuildText(
-                    widget.post.conteudo,
+                    post.conteudo,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                if (widget.post.urlImagem.isNotEmpty) ...[
+                if (post.urlImagem.isNotEmpty) ...[
                   const SizedBox(height: 5),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.network(
-                      widget.post.urlImagem,
+                      post.urlImagem,
                       width: double.infinity,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
@@ -74,14 +123,14 @@ class _BuildPostState extends State<BuildPost> {
                     ),
                   ),
                 ],
-                if (widget.post.anexo) ...[
+                if (post.anexo) ...[
                   const SizedBox(height: 5),
                   _buildAnexo('livro.pdf', '250 mb'),
                 ],
                 const SizedBox(height: 8),
                 BuildInteractionBar(
-                  likes: widget.post.likes,
-                  comentarios: widget.post.comentarios,
+                  likes: post.likes,
+                  comentarios: post.comentarios,
                 ),
               ],
             ),
@@ -96,27 +145,20 @@ class _BuildPostState extends State<BuildPost> {
     return Row(
       children: [
         Icon(Icons.location_on, color: Cores.textoTerciario, size: 16),
-        TextButton(
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const MapPage(
-                  location: Locais.campusArapiraca,
-                  titulo: 'Campus Arapiraca',
-                  descricao: 'IFAL - Campus Arapiraca',
-                ),
-              ),
-            );
-          },
-          child: Text(
-            'Instituto Federal de Alagoas, campus Arapiraca',
-            style: TextStyle(fontSize: 12, color: Cores.textoTerciario),
+        Flexible(
+          child: TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: _abrirMapa,
+            child: Text(
+              post.local,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: Cores.textoTerciario),
+            ),
           ),
         ),
       ],
