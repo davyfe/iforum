@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../locais.dart';
 import '/domain/post.dart';
 import '/pages/map_page.dart';
 import '/cores.dart';

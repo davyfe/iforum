@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '/widget/build_divider_pontilhado.dart';
 import '/widget/build_evento_detalhe.dart';
+import 'package:provider/provider.dart';
+import '/provider/favorite_provider.dart';
 import '/domain/evento.dart';
-import '/api/evento_api.dart';
 import '/cores.dart';
 import 'build_text.dart';
 
@@ -17,26 +18,6 @@ class BuildEventoCard extends StatefulWidget {
 }
 
 class _BuildEventoCardState extends State<BuildEventoCard> {
-  Future<void> _alternarFavorito() async {
-    final novoValor = !widget.evento.favorito;
-
-    setState(() {
-      widget.evento.favorito = novoValor;
-    });
-    widget.onAlterado?.call();
-
-    final sucesso = await EventosApi().atualizarFavorito(
-      widget.evento.id!,
-      novoValor,
-    );
-
-    if (!sucesso) {
-      setState(() {
-        widget.evento.favorito = !novoValor;
-      });
-      widget.onAlterado?.call();
-    }
-  }
 
   void _abrirDetalhe() {
     showModalBottomSheet(
@@ -55,6 +36,7 @@ class _BuildEventoCardState extends State<BuildEventoCard> {
   @override
   Widget build(BuildContext context) {
     final evento = widget.evento;
+    bool favorito = context.watch<FavoriteProvider>().isEventFavorite(evento);
 
     return IntrinsicHeight(
       child: Row(
@@ -165,16 +147,15 @@ class _BuildEventoCardState extends State<BuildEventoCard> {
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             visualDensity: VisualDensity.compact,
-                            // reforça, opcional
                             splashRadius: 14,
-                            onPressed: evento.id != null
-                                ? _alternarFavorito
-                                : null,
+                            onPressed: () {
+                              context.read<FavoriteProvider>().toggleFavorite(
+                                evento,
+                              );
+                            },
                             icon: Icon(
-                              evento.favorito
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: evento.favorito
+                              favorito ? Icons.favorite : Icons.favorite_border,
+                              color: favorito
                                   ? Colors.redAccent
                                   : Cores.textoTerciario,
                             ),

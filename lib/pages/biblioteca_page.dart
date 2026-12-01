@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '/api/biblioteca_api.dart';
-import '/domain/livro.dart';
-import '/widget/build_text.dart';
-import '/widget/build_livro_card.dart';
 import '/cores.dart';
+import '/domain/livro.dart';
+import '/widget/build_livro_card.dart';
+import '/widget/build_text.dart';
 import 'emprestimos_page.dart';
+import 'favoritos_livros_page.dart';
 
 class Biblioteca extends StatefulWidget {
   const Biblioteca({super.key});
@@ -74,19 +76,25 @@ class _BibliotecaState extends State<Biblioteca> {
     return Scaffold(
       backgroundColor: Cores.fundo,
       appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white),
-        backgroundColor: Cores.verde,
-        title: BuildText(
-          'Biblioteca',
-          bold: true,
-          color: Colors.white,
-          size: 20,
+        backgroundColor: Cores.fundo,
+        iconTheme: IconThemeData(color: Cores.verde),
+        title: Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: _buildBarraPesquisa(),
         ),
-        centerTitle: true,
         actions: [
           IconButton(
+            tooltip: 'Livros favoritos',
+            icon: const Icon(Icons.favorite_border),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const FavoritosLivrosPage(),
+              ),
+            ),
+          ),
+          IconButton(
             tooltip: 'Meus empréstimos',
-            icon: const Icon(Icons.bookmarks),
+            icon: const Icon(Icons.bookmarks_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => const EmprestimosPage()),
             ),
@@ -95,7 +103,6 @@ class _BibliotecaState extends State<Biblioteca> {
       ),
       body: Column(
         children: [
-          _buildBarraPesquisa(),
           Expanded(
             child: FutureBuilder<List<Livro>>(
               future: futureBusca ?? futurePopulares,
@@ -115,10 +122,23 @@ class _BibliotecaState extends State<Biblioteca> {
                 return ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
-                    BuildText(
-                      futureBusca == null ? 'Populares' : 'Resultados',
-                      bold: true,
-                      size: 18,
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: _abrirFiltro,
+                          icon: Icon(
+                            Icons.filter_list,
+                            color: tipoBusca != 'geral'
+                                ? Cores.verde
+                                : Colors.black,
+                          ),
+                        ),
+                        BuildText(
+                          futureBusca == null ? 'Populares' : 'Resultados',
+                          bold: true,
+                          size: 18,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     if (livros.isEmpty)
@@ -160,35 +180,22 @@ class _BibliotecaState extends State<Biblioteca> {
   Widget _buildBarraPesquisa() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 16, 8),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: _abrirFiltro,
-            icon: Icon(
-              Icons.filter_list,
-              color: tipoBusca != 'geral' ? Cores.verde : Cores.textoTerciario,
-            ),
+      child: TextField(
+        controller: _buscaController,
+        onChanged: _pesquisar,
+        decoration: InputDecoration(
+          hintText: tipoBusca == 'isbn'
+              ? 'Digite o ISBN...'
+              : 'Pesquisar livros...',
+          prefixIcon: const Icon(Icons.search),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 0),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide.none,
           ),
-          Expanded(
-            child: TextField(
-              controller: _buscaController,
-              onChanged: _pesquisar,
-              decoration: InputDecoration(
-                hintText: tipoBusca == 'isbn'
-                    ? 'Digite o ISBN...'
-                    : 'Pesquisar livros...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

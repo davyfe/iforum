@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../locais.dart';
 import '/domain/evento.dart';
 import '/api/evento_api.dart';
@@ -117,15 +118,19 @@ class _BuildEventoDetalheState extends State<BuildEventoDetalhe> {
               const SizedBox(width: 6),
               Expanded(
                 child: InkWell(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => MapPage(
-                        location: Locais.buscar(evento.local),
-                        titulo: evento.local,
-                        descricao: evento.titulo,
+                  onTap: () async {
+                    LatLng location = await Locais.buscar(evento.local);
+                    if (!context.mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => MapPage(
+                          location: location,
+                          titulo: evento.local,
+                          descricao: evento.titulo,
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                   child: BuildText(evento.local, color: Cores.textoTerciario),
                 ),
               ),

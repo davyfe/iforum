@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '/provider/favorite_provider.dart';
 import '/domain/livro.dart';
 import '/cores.dart';
 import 'build_text.dart';
@@ -11,6 +13,7 @@ class BuildLivroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool favorito = context.watch<FavoriteProvider>().isLivroFavorito(livro);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
@@ -27,24 +30,46 @@ class BuildLivroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                width: double.infinity,
-                color: Cores.avatar.withValues(alpha: 0.15),
-                child: livro.capaUrl.isNotEmpty
-                    ? Image.network(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: double.infinity,
+                      color: Cores.avatar.withValues(alpha: 0.15),
+                      child: livro.capaUrl.isNotEmpty
+                          ? Image.network(
                         livro.capaUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
-                            const Icon(
-                              Icons.menu_book,
-                              size: 40,
-                              color: Colors.grey,
-                            ),
+                        const Icon(
+                          Icons.menu_book,
+                          size: 40,
+                          color: Colors.grey,
+                        ),
                       )
-                    : const Icon(Icons.menu_book, size: 40, color: Colors.grey),
-              ),
+                          : const Icon(
+                        Icons.menu_book,
+                        size: 40,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: GestureDetector(
+                    onTap: () =>
+                        context.read<FavoriteProvider>().toggleLivro(livro),
+                    child: Icon(
+                      favorito ? Icons.favorite : Icons.favorite_border,
+                      color: favorito ? Colors.redAccent : Colors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 6),

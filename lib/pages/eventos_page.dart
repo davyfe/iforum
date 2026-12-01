@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import '../db/evento_dao.dart'; // porque caiu a api
-import '/widget/build_text.dart';
-import '/widget/build_evento_card.dart';
-import '/api/evento_api.dart';
-import '/domain/evento.dart';
+import 'package:provider/provider.dart';
+
 import '/cores.dart';
+import '/domain/evento.dart';
+import '/provider/favorite_provider.dart';
+import '/widget/build_evento_card.dart';
+import '/widget/build_text.dart';
+import '../db/evento_dao.dart'; // porque caiu a api
+import 'favoritos_eventos_page.dart';
 
 class Eventos extends StatefulWidget {
   const Eventos({super.key});
@@ -36,30 +39,13 @@ class _EventosState extends State<Eventos> {
           !e.titulo.toLowerCase().contains(termoPesquisa.toLowerCase())) {
         continue;
       }
-      if (filtrarFavoritos && !e.favorito) continue;
+      if (filtrarFavoritos &&
+          !context.read<FavoriteProvider>().isEventFavorite(e)) {
+        continue;
+      }
       lista.add(e);
     }
     return lista;
-  }
-
-  void _abrirFiltro() {
-    showDialog(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: BuildText('Filtrar eventos', bold: true, size: 18),
-        children: [
-          CheckboxListTile(
-            value: filtrarFavoritos,
-            onChanged: (v) {
-              setState(() => filtrarFavoritos = v ?? false);
-              Navigator.of(context).pop();
-            },
-            title: BuildText('Somente favoritos'),
-            controlAffinity: ListTileControlAffinity.leading,
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -67,15 +53,24 @@ class _EventosState extends State<Eventos> {
     return Scaffold(
       backgroundColor: Cores.fundo,
       appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white),
-        backgroundColor: Cores.verde,
-        title: BuildText('Eventos', bold: true, color: Colors.white, size: 20),
-        centerTitle: true,
+        iconTheme: IconThemeData(color: Cores.verde),
+        backgroundColor: Cores.fundo,
+        title: Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: _buildBarraPesquisa(),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite_border),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const FavoritosPage()),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
           _buildAbas(),
-          _buildBarraPesquisa(),
           Expanded(
             child: FutureBuilder<List<Evento>>(
               future: futureEventos,
@@ -159,34 +154,21 @@ class _EventosState extends State<Eventos> {
 
   Widget _buildBarraPesquisa() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 8),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: _abrirFiltro,
-            icon: Icon(
-              Icons.filter_list,
-              color: filtrarFavoritos ? Cores.verde : Cores.textoTerciario,
-            ),
+      padding: const EdgeInsets.fromLTRB(0, 4, 16, 8),
+      child: TextField(
+        controller: _pesquisaController,
+        onChanged: (valor) => setState(() => termoPesquisa = valor),
+        decoration: InputDecoration(
+          hintText: 'Pesquisar eventos...',
+          prefixIcon: const Icon(Icons.search),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 0),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide.none,
           ),
-          Expanded(
-            child: TextField(
-              controller: _pesquisaController,
-              onChanged: (valor) => setState(() => termoPesquisa = valor),
-              decoration: InputDecoration(
-                hintText: 'Pesquisar eventos...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

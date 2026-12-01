@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import '/widget/build_text.dart';
-import '/widget/build_post.dart';
-import 'notificacoes_page.dart';
-import '/db/notificacao_dao.dart';
-import '/api/post_api.dart';
-import '/domain/post.dart';
-import 'criar_page.dart';
+
 import '/cores.dart';
+import '/db/notificacao_dao.dart';
+import '/domain/post.dart';
+import '/widget/build_post.dart';
+import '/widget/build_text.dart';
 import '../db/post_dao.dart';
+import 'criar_page.dart';
+import 'notificacoes_page.dart';
 
 class Explore extends StatefulWidget {
   const Explore({super.key});
@@ -70,7 +70,10 @@ class _ExploreState extends State<Explore> {
       appBar: AppBar(
         iconTheme: IconThemeData(color: Cores.verde),
         backgroundColor: Cores.fundo,
-        title: _buildBarraPesquisa(),
+        title: Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: _buildBarraPesquisa(),
+        ),
         actions: [_buildAction()],
       ),
       floatingActionButton: _buildFloatingActionButton(),

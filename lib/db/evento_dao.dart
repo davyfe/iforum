@@ -24,7 +24,6 @@ class EventoDao {
       'autor': evento.autor,
       'cor': evento.cor.toARGB32(),
       'inscrito': evento.inscrito ? 1 : 0,
-      'favorito': evento.favorito ? 1 : 0,
     });
   }
 
@@ -33,16 +32,6 @@ class EventoDao {
     return db.update(
       'EVENTO',
       {'inscrito': inscrito ? 1 : 0},
-      where: 'id=?',
-      whereArgs: [id],
-    );
-  }
-
-  Future<int> atualizarFavorito(int id, bool favorito) async {
-    Database db = await DbHelper().initDB();
-    return db.update(
-      'EVENTO',
-      {'favorito': favorito ? 1 : 0},
       where: 'id=?',
       whereArgs: [id],
     );

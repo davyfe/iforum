@@ -10,7 +10,6 @@ class Evento {
   late String autor;
   late Color cor;
   late bool inscrito;
-  late bool favorito;
 
   Evento({
     this.id,
@@ -21,7 +20,6 @@ class Evento {
     required this.autor,
     required this.cor,
     this.inscrito = false,
-    this.favorito = false,
   });
 
   Evento.fromJson(Map<String, dynamic> json) {
@@ -33,6 +31,5 @@ class Evento {
     autor = json['autor'] ?? '';
     cor = json['cor'] != null ? Color(json['cor']) : Cores.verde;
     inscrito = json['inscrito'] == true || json['inscrito'] == 1;
-    favorito = json['favorito'] == true || json['favorito'] == 1;
   }
 }
