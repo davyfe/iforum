@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '/cores.dart';
 import '/domain/evento.dart';
 import '/provider/favorite_provider.dart';
 import '/widget/build_evento_card.dart';
 import '/widget/build_text.dart';
-import '../db/evento_dao.dart'; // porque caiu a api
+import '../api/evento_api.dart';
 import 'favoritos_eventos_page.dart';
+import '/cores.dart';
 
 class Eventos extends StatefulWidget {
   const Eventos({super.key});
@@ -17,7 +16,7 @@ class Eventos extends StatefulWidget {
 }
 
 class _EventosState extends State<Eventos> {
-  late Future<List<Evento>> futureEventos = EventoDao().listarEventos();
+  late Future<List<Evento>> futureEventos = EventosApi().listarEventos();
   final _pesquisaController = TextEditingController();
 
   String aba = 'programacao';
@@ -26,7 +25,7 @@ class _EventosState extends State<Eventos> {
 
   void recarregar() {
     setState(() {
-      futureEventos = EventoDao().listarEventos();
+      futureEventos = EventosApi().listarEventos();
     });
   }
 

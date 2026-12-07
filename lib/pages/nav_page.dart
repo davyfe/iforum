@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iforum/widget/build_comentario.dart';
-import '../widget/build_text.dart';
+import 'package:provider/provider.dart';
+import '/provider/favorite_provider.dart';
 import '/domain/noticia.dart';
 import '/cores.dart';
 
@@ -14,8 +15,20 @@ class NavPage extends StatefulWidget {
 }
 
 class _NavPageState extends State<NavPage> {
+
+  onPressedFavorite() {
+    final provider = context.read<FavoriteProvider>();
+
+    if (provider.isNoticiaFavorite(widget.noticia)) {
+      provider.removeNoticiaFavorite(widget.noticia);
+    } else {
+      provider.addNoticiaFavorite(widget.noticia);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    bool isFavorite = context.watch<FavoriteProvider>().isNoticiaFavorite(widget.noticia);
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -105,9 +118,11 @@ class _NavPageState extends State<NavPage> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () {},
-                            icon: const Icon(
-                              Icons.flag_outlined,
+                            onPressed: onPressedFavorite,
+                            icon: Icon(
+                              isFavorite
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_border,
                               color: Colors.white,
                             ),
                           ),

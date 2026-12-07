@@ -7,7 +7,7 @@ class UserApi {
 
   Future<List<User>> listarUsuarios() async {
     final response = await dio.get(
-      'https://my-json-server.typicode.com/davyfe/fake_api/user',
+      'https://fake-db-pi.vercel.app/dbfake/@lo9qCR3kLVvh/davyfe/fake_api/user',
     );
 
     List<User> lista = [];

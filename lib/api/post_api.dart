@@ -6,7 +6,7 @@ class PostsApi {
 
   Future<List<Post>> listarPosts() async {
     final response = await dio.get(
-      'https://my-json-server.typicode.com/davyfe/fake_api/post',
+      'https://fake-db-pi.vercel.app/dbfake/@lo9qCR3kLVvh/davyfe/fake_api/post',
     );
 
     List<Post> lista = [];

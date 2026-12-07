@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-
-import '/cores.dart';
 import '/db/notificacao_dao.dart';
 import '/domain/post.dart';
 import '/widget/build_post.dart';
 import '/widget/build_text.dart';
-import '../db/post_dao.dart';
+import '../api/post_api.dart';
 import 'criar_page.dart';
 import 'notificacoes_page.dart';
+import '/cores.dart';
 
 class Explore extends StatefulWidget {
   const Explore({super.key});
@@ -26,7 +25,7 @@ class _ExploreState extends State<Explore> {
   @override
   void initState() {
     super.initState();
-    futureListaPosts = PostDao().listarPosts();
+    futureListaPosts = PostsApi().listarPosts();
     futureNotificacoes = _verificarNotificacoes();
   }
 
@@ -38,7 +37,7 @@ class _ExploreState extends State<Explore> {
 
   void recarregar() {
     setState(() {
-      futureListaPosts = PostDao().listarPosts();
+      futureListaPosts = PostsApi().listarPosts();
     });
   }
 

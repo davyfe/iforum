@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '/domain/evento.dart';
 import '/domain/livro.dart';
+import '/domain/noticia.dart';
 
 class FavoriteProvider extends ChangeNotifier {
   List<Evento> eventosFavoritos = [];
   List<Livro> livrosFavoritos = [];
+  List<Noticia> noticiasFavoritas = [];
 
   addEventoFavorite(Evento evento) {
     eventosFavoritos.add(evento);
@@ -40,6 +42,27 @@ class FavoriteProvider extends ChangeNotifier {
   isLivroFavorite(Livro livro) {
     for (var fav in livrosFavoritos) {
       if (fav.titulo == livro.titulo && fav.autor == livro.autor) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  addNoticiaFavorite(Noticia noticia) {
+    noticiasFavoritas.add(noticia);
+    notifyListeners();
+  }
+
+  removeNoticiaFavorite(Noticia noticia) {
+    noticiasFavoritas.removeWhere(
+          (fav) => fav.titulo == noticia.titulo && fav.autor == noticia.autor,
+    );
+    notifyListeners();
+  }
+
+  isNoticiaFavorite(Noticia noticia) {
+    for (var fav in noticiasFavoritas) {
+      if (fav.titulo == noticia.titulo && fav.autor == noticia.autor) {
         return true;
       }
     }
