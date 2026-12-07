@@ -16,7 +16,7 @@ class FavoritosPage extends StatefulWidget {
 class _FavoritosPageState extends State<FavoritosPage> {
   @override
   Widget build(BuildContext context) {
-    List<Evento> lista = context.watch<FavoriteProvider>().favoritos;
+    List<Evento> lista = context.watch<FavoriteProvider>().eventosFavoritos;
 
     return Scaffold(
       backgroundColor: Cores.fundo,

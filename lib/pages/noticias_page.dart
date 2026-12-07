@@ -23,7 +23,7 @@ class _NoticiasState extends State<Noticias> {
   }
 
   void recarregar() {
-    setState(() async {
+    setState(() {
       futureListaNoticias = NoticiaApi().listarNoticias();
     });
   }

@@ -27,38 +27,23 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _entrar() async {
-    final usuario = _emailController.text.trim();
-    final senha = _senhaController.text.trim();
+    String usuario = _emailController.text.trim();
+    String senha = _senhaController.text.trim();
 
-    if (usuario.isEmpty || senha.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha usuário e senha.')),
+    bool isAuth = await UserApi().login(usuario, senha);
+
+    if (isAuth) {
+      await SharedPrefs().setUserStatus(true);
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => Home()),
       );
-      return;
-    }
-
-    setState(() => _carregando = true);
-
-    try {
-      final autenticado = await UserApi().login(usuario, senha);
-
-      if (autenticado) {
-        await SharedPrefs().setUserStatus(true);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const Home()),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Usuário ou senha inválidos.')),
-        );
-      }
-    } catch (e) {
+    } else {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erro ao conectar. Tente novamente.')),
+        SnackBar(content: Text('Usuário ou senha inválidos.')),
       );
-    } finally {
-      setState(() => _carregando = false);
     }
   }
 

@@ -33,11 +33,20 @@ class _BuildEventoCardState extends State<BuildEventoCard> {
     );
   }
 
+  onPressedFavorite() {
+    final provider = context.read<FavoriteProvider>();
+
+    if (provider.isEventoFavorite(widget.evento)) {
+      provider.removeEventoFavorite(widget.evento);
+    } else {
+      provider.addEventoFavorite(widget.evento);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final evento = widget.evento;
-    bool favorito = context.watch<FavoriteProvider>().isEventFavorite(evento);
-
+    bool isFavorite = context.watch<FavoriteProvider>().isEventoFavorite(evento);
     return IntrinsicHeight(
       child: Row(
         children: [
@@ -148,16 +157,10 @@ class _BuildEventoCardState extends State<BuildEventoCard> {
                             constraints: const BoxConstraints(),
                             visualDensity: VisualDensity.compact,
                             splashRadius: 14,
-                            onPressed: () {
-                              context.read<FavoriteProvider>().toggleFavorite(
-                                evento,
-                              );
-                            },
+                            onPressed: onPressedFavorite,
                             icon: Icon(
-                              favorito ? Icons.favorite : Icons.favorite_border,
-                              color: favorito
-                                  ? Colors.redAccent
-                                  : Cores.textoTerciario,
+                              isFavorite ? Icons.favorite : Icons.favorite_border,
+                              color: isFavorite ? Colors.redAccent : Cores.textoTerciario,
                             ),
                           ),
                         ],

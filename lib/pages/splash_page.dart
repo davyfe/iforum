@@ -1,44 +1,42 @@
 import 'package:flutter/material.dart';
-import '/widget/build_text.dart';
 import '/cores.dart';
 import '/db/shared_prefs.dart';
-import '/pages/login_page.dart';
 import '/pages/home_page.dart';
+import '/pages/login_page.dart';
+import '/widget/build_text.dart';
 
 class SplashPage extends StatefulWidget {
-  const SplashPage({Key? key}) : super(key: key);
+  const SplashPage({super.key});
 
   @override
   State<SplashPage> createState() => _SplashPageState();
 }
 
 class _SplashPageState extends State<SplashPage> {
+  SharedPrefs prefs = SharedPrefs();
+
   @override
   void initState() {
     super.initState();
-    _verificarAutenticacao();
+    checkStatus();
   }
 
-  Future<void> _verificarAutenticacao() async {
-    await Future.delayed(const Duration(seconds: 2));
+  checkStatus() async {
+    bool status = await prefs.getUserStatus();
+    await Future.delayed(Duration(seconds: 2));
+    if (!mounted) return;
 
-    bool estaAutenticado = await _checarStatusLogin();
-
-    if (estaAutenticado) {
+    if (status == true) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const Home()),
+        MaterialPageRoute(builder: (context) => Home()),
       );
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
+        MaterialPageRoute(builder: (context) => LoginPage()),
       );
     }
-  }
-
-  Future<bool> _checarStatusLogin() async {
-    return SharedPrefs().getUserStatus();
   }
 
   @override
@@ -49,27 +47,9 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.school, size: 48, color: Cores.verde),
-            ),
-            const SizedBox(height: 24),
+            Icon(Icons.school, size: 80, color: Colors.white),
+            SizedBox(height: 24),
             BuildText('IFORUM', size: 32, bold: true, color: Colors.white),
-            const SizedBox(height: 8),
-            BuildText(
-              'Conectando a comunidade acadêmica',
-              size: 14,
-              color: Colors.white.withValues(alpha: 0.85),
-            ),
-            const SizedBox(height: 48),
-            const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
           ],
         ),
       ),

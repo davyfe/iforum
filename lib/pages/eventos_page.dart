@@ -40,7 +40,7 @@ class _EventosState extends State<Eventos> {
         continue;
       }
       if (filtrarFavoritos &&
-          !context.read<FavoriteProvider>().isEventFavorite(e)) {
+          !context.read<FavoriteProvider>().isEventoFavorite(e)) {
         continue;
       }
       lista.add(e);

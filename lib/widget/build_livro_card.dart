@@ -6,14 +6,32 @@ import '/cores.dart';
 import 'build_text.dart';
 import 'build_livro_detalhe.dart';
 
-class BuildLivroCard extends StatelessWidget {
+class BuildLivroCard extends StatefulWidget {
   final Livro livro;
 
   const BuildLivroCard({super.key, required this.livro});
 
   @override
+  State<BuildLivroCard> createState() => _BuildLivroCardState();
+}
+
+class _BuildLivroCardState extends State<BuildLivroCard> {
+  Livro get livro => widget.livro;
+
+  onPressedFavorite() {
+    final provider = context.read<FavoriteProvider>();
+
+    if (provider.isLivroFavorite(livro)) {
+      provider.removeLivroFavorite(livro);
+    } else {
+      provider.addLivroFavorite(livro);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    bool favorito = context.watch<FavoriteProvider>().isLivroFavorito(livro);
+    bool isFavorite = context.watch<FavoriteProvider>().isLivroFavorite(livro);
+
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
@@ -60,12 +78,11 @@ class BuildLivroCard extends StatelessWidget {
                 Positioned(
                   top: 4,
                   right: 4,
-                  child: GestureDetector(
-                    onTap: () =>
-                        context.read<FavoriteProvider>().toggleLivro(livro),
-                    child: Icon(
-                      favorito ? Icons.favorite : Icons.favorite_border,
-                      color: favorito ? Colors.redAccent : Colors.white,
+                  child: IconButton(
+                    onPressed: onPressedFavorite,
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? Colors.redAccent : Colors.white,
                     ),
                   ),
                 ),
