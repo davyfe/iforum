@@ -27,6 +27,9 @@ class PostDao {
       'comentarios': post.comentarios,
       'anexo': post.anexo ? 1 : 0,
       'urlImagem': post.urlImagem,
+      'local': post.local,
+      'latitude': post.latitude,
+      'longitude': post.longitude,
     });
   }
 

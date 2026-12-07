@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '/domain/post.dart';
 import '/pages/map_page.dart';
-import '/locais.dart';
 import '/cores.dart';
 import '/widget/build_interaction.dart';
 import '/widget/build_text.dart';
+import 'package:provider/provider.dart';
+import '/provider/post_provider.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class DetailPage extends StatelessWidget {
   final Post post;
@@ -19,6 +21,18 @@ class DetailPage extends StatelessWidget {
         iconTheme: IconThemeData(color: Cores.verde),
         backgroundColor: Cores.fundo,
         title: const Text('Post'),
+        actions: [
+          IconButton(
+            icon: Icon(
+              context.watch<PostProvider>().isFavorite(post)
+                  ? Icons.favorite
+                  : Icons.favorite_border,
+              color: Colors.redAccent,
+            ),
+            onPressed: () =>
+                context.read<PostProvider>().toggleFavorite(post),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -82,15 +96,18 @@ class DetailPage extends StatelessWidget {
   }
 
   Widget _buildLocal(BuildContext context) {
+    // Post sem local escolhido: não mostra nada
+    if (!post.temLocal) return const SizedBox.shrink();
+
     return InkWell(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const MapPage(
-              location: Locais.campusArapiraca,
-              titulo: 'Campus Arapiraca',
-              descricao: 'IFAL - Campus Arapiraca',
+            builder: (context) => MapPage(
+              location: LatLng(post.latitude!, post.longitude!),
+              titulo: post.local,
+              descricao: 'Local do post',
             ),
           ),
         );
@@ -101,7 +118,7 @@ class DetailPage extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              'Instituto Federal de Alagoas, campus Arapiraca',
+              post.local,
               style: TextStyle(fontSize: 13, color: Cores.textoTerciario),
             ),
           ),

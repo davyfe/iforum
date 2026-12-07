@@ -6,6 +6,8 @@ import '/cores.dart';
 import '/domain/post.dart';
 import '/api/post_api.dart'; // Ajustado para usar a API web se esse for o seu fluxo principal
 import '/pages/escolher_local_page.dart';
+import 'package:provider/provider.dart';
+import '/provider/post_provider.dart';
 
 class CriarPost extends StatefulWidget {
   const CriarPost({super.key});
@@ -53,25 +55,14 @@ class _CriarPostState extends State<CriarPost> {
       longitude: _local?.posicao.longitude,
     );
 
+    final provider = context.read<PostProvider>(); // ANTES do await
+
     try {
-      // Se estiver usando API web via Dio:
-      await PostDao().inserirPost(post);
-
-      // Caso queira usar banco local SQLite em vez da API, descomente a linha abaixo:
-      // await PostDao().inserirPost(post);
-
+      await provider.adicionarPost(post);
       setState(() => _salvo = false);
-
-      if (mounted) {
-        Navigator.of(context).pop(true); // Retorna true informando que criou com sucesso
-      }
+      if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      setState(() => _salvo = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao criar post: $e')),
-        );
-      }
+
     }
   }
 

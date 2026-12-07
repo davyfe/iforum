@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '/provider/post_provider.dart';
 import '../locais.dart';
 import '/domain/post.dart';
 import '/pages/map_page.dart';
@@ -8,7 +10,6 @@ import 'build_text.dart';
 import '/pages/detail_page.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-
 
 class BuildPost extends StatefulWidget {
   final Post post;
@@ -24,10 +25,15 @@ class _BuildPostState extends State<BuildPost> {
 
   @override
   Widget build(BuildContext context) {
+    // watch: o card é reconstruído quando os favoritos mudam
+    final favorito = context.watch<PostProvider>().isFavorite(post);
+
     return InkWell(
-      onTap: () async{
+      onTap: () async {
         final Geocoding geocoding = Geocoding();
-        List<Location> locations = await geocoding.locationFromAddress('Gronausestraat 710, Enschede');
+        List<Location> locations = await geocoding.locationFromAddress(
+          'Gronausestraat 710, Enschede',
+        );
 
         Navigator.push(
           context,
@@ -56,6 +62,18 @@ class _BuildPostState extends State<BuildPost> {
                     const SizedBox(width: 10),
                     BuildText(widget.post.tempo),
                     const Spacer(),
+                    // read: só dispara a ação, sem reconstruir por causa dele
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () =>
+                          context.read<PostProvider>().toggleFavorite(post),
+                      icon: Icon(
+                        favorito ? Icons.favorite : Icons.favorite_border,
+                        color: favorito ? Colors.redAccent : Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     const Icon(Icons.more_horiz),
                   ],
                 ),
@@ -108,7 +126,10 @@ class _BuildPostState extends State<BuildPost> {
     );
   }
 
-  Widget _buildLocal() {
+ Widget _buildLocal() {
+    // Post sem local escolhido: não mostra nada
+    if (!post.temLocal) return const SizedBox.shrink();
+
     return Row(
       children: [
         Icon(Icons.location_on, color: Cores.textoTerciario, size: 16),
@@ -122,16 +143,16 @@ class _BuildPostState extends State<BuildPost> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const MapPage(
-                  location: Locais.campusArapiraca,
-                  titulo: 'Campus Arapiraca',
-                  descricao: 'IFAL - Campus Arapiraca',
+                builder: (context) => MapPage(
+                  location: LatLng(post.latitude!, post.longitude!),
+                  titulo: post.local,
+                  descricao: 'Local do post',
                 ),
               ),
             );
           },
           child: Text(
-            'Instituto Federal de Alagoas, campus Arapiraca',
+            post.local,
             style: TextStyle(fontSize: 12, color: Cores.textoTerciario),
           ),
         ),

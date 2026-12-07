@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'favoritos_posts_page.dart';
+import '/cores.dart';
 import '/db/notificacao_dao.dart';
 import '/domain/post.dart';
 import '/widget/build_post.dart';
 import '/widget/build_text.dart';
-import '../api/post_api.dart';
 import 'criar_page.dart';
 import 'notificacoes_page.dart';
-import '/cores.dart';
+import 'package:provider/provider.dart';
+import '/provider/post_provider.dart';
+import 'package:provider/provider.dart';
+import '/provider/post_provider.dart';
+
 
 class Explore extends StatefulWidget {
   const Explore({super.key});
@@ -16,7 +21,6 @@ class Explore extends StatefulWidget {
 }
 
 class _ExploreState extends State<Explore> {
-  late Future<List<Post>> futureListaPosts;
   late Future<bool> futureNotificacoes; // para notificacoes
   final _pesquisaController = TextEditingController();
   String termoPesquisa = '';
@@ -25,7 +29,6 @@ class _ExploreState extends State<Explore> {
   @override
   void initState() {
     super.initState();
-    futureListaPosts = PostsApi().listarPosts();
     futureNotificacoes = _verificarNotificacoes();
   }
 
@@ -37,7 +40,6 @@ class _ExploreState extends State<Explore> {
 
   void recarregar() {
     setState(() {
-      futureListaPosts = PostsApi().listarPosts();
     });
   }
 
@@ -73,40 +75,40 @@ class _ExploreState extends State<Explore> {
           padding: const EdgeInsets.only(top: 16),
           child: _buildBarraPesquisa(),
         ),
-        actions: [_buildAction()],
+        actions: [
+          IconButton(
+            tooltip: 'Posts favoritos',
+            icon: const Icon(Icons.favorite_border),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const FavoritosPostsPage()),
+            ),
+          ),
+      _buildAction(),
+      ],
       ),
       floatingActionButton: _buildFloatingActionButton(),
-      body: FutureBuilder(
-        future: futureListaPosts,
-        builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            final lista = _filtrar(snapshot.requireData);
-            if (lista.isEmpty) {
-              return Center(
-                child: BuildText(
-                  'Nenhum post encontrado',
-                  color: Cores.textoTerciario,
-                ),
-              );
-            }
-            return buildListView(lista);
+      body: Consumer<PostProvider>(
+        builder: (context, provider, _) {
+          if (provider.carregando) {
+            return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
+          if (provider.erro != null) {
             return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, color: Colors.grey, size: 48),
-                  const SizedBox(height: 8),
-                  BuildText('Erro ao carregar posts', color: Colors.red),
-                  BuildText(snapshot.error.toString(), color: Colors.red),
-                ],
+              child: BuildText('Erro ao carregar posts', color: Colors.red),
+            );
+          }
+          final lista = _filtrar(provider.posts);
+          if (lista.isEmpty) {
+            return Center(
+              child: BuildText(
+                'Nenhum post encontrado',
+                color: Cores.textoTerciario,
               ),
             );
           }
-          return const Center(child: CircularProgressIndicator());
-        },
-      ),
+      return buildListView(lista);
+    },
+    ),
     );
   }
 
@@ -154,18 +156,14 @@ class _ExploreState extends State<Explore> {
 
   FloatingActionButton _buildFloatingActionButton() {
     return FloatingActionButton(
-      onPressed: () async {
-        final criou = await Navigator.of(context, rootNavigator: true)
-            .push<bool>(
-              MaterialPageRoute(
-                builder: (context) => const CriarPost(),
-                fullscreenDialog: true,
-              ),
-            );
-        if (criou == true) {
-          recarregar();
-        }
-      },
+      onPressed: () {
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute(
+          builder: (context) => const CriarPost(),
+          fullscreenDialog: true,
+        ),
+      );
+    },
       backgroundColor: Cores.verde,
       shape: const CircleBorder(),
       elevation: 15,

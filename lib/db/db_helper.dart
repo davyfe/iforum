@@ -25,6 +25,9 @@ class DbHelper {
       comentarios INTEGER DEFAULT 0,
       anexo INTEGER DEFAULT 0,
       urlImagem TEXT
+      local TEXT,
+      latitude REAL,
+      longitude REAL
     ); ''';
     await db.execute(sql);
 
