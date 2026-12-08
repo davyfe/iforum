@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '/provider/favorite_provider.dart';
 import '/provider/post_provider.dart';
 
-
 void main() {
   runApp(
     MultiProvider(
