@@ -24,7 +24,7 @@ class DbHelper {
       likes INTEGER DEFAULT 0,
       comentarios INTEGER DEFAULT 0,
       anexo INTEGER DEFAULT 0,
-      urlImagem TEXT
+      urlImagem TEXT,
       local TEXT,
       latitude REAL,
       longitude REAL
