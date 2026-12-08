@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '/domain/livro.dart';
 import '/domain/emprestimo.dart';
 import '/domain/notificacao.dart';
-import '/api/emprestimo_api.dart';
+import '/db/emprestimo_dao.dart';
 import '/db/notificacao_dao.dart';
 import '/cores.dart';
 import 'build_text.dart';
@@ -26,50 +26,59 @@ class _BuildLivroDetalheState extends State<BuildLivroDetalhe> {
     _verificarEmprestimo();
   }
 
-  Future<void> _verificarEmprestimo() async {
-    final emprestado = await EmprestimoApi().verificar(widget.livro.isbn);
-    if (mounted) setState(() => _jaEmprestado = emprestado);
-  }
-
   String _formatarData(DateTime data) {
     return '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}/${data.year}';
   }
 
+  Future<void> _verificarEmprestimo() async {
+    final emprestado = await EmprestimoDao().estaEmprestado(
+      widget.livro.isbn,
+      widget.livro.titulo,
+    );
+    setState(() => _jaEmprestado = emprestado);
+  }
+
   Future<void> _emprestar() async {
     setState(() => _carregando = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
-    final agora = DateTime.now();
-    final previsao = agora.add(const Duration(days: 14));
+    try {
+      final agora = DateTime.now();
+      final previsao = agora.add(const Duration(days: 14));
 
-    await EmprestimoApi().emprestar(
-      Emprestimo(
-        tituloLivro: widget.livro.titulo,
-        autorLivro: widget.livro.autor,
-        capaUrl: widget.livro.capaUrl,
-        isbn: widget.livro.isbn,
-        dataEmprestimo: _formatarData(agora),
-        dataPrevista: _formatarData(previsao),
-      ),
-    );
+      await EmprestimoDao().emprestar(
+        Emprestimo(
+          tituloLivro: widget.livro.titulo,
+          autorLivro: widget.livro.autor,
+          capaUrl: widget.livro.capaUrl,
+          isbn: widget.livro.isbn,
+          dataEmprestimo: _formatarData(agora),
+          dataPrevista: _formatarData(previsao),
+        ),
+      );
 
-    await NotificacaoDao().inserirNotificacao(
-      Notificacao(
-        titulo: 'Empréstimo realizado',
-        mensagem:
-            '"${widget.livro.titulo}" deve ser devolvido até ${_formatarData(previsao)}.',
-        tipo: 'emprestimo',
-        data: _formatarData(agora),
-      ),
-    );
+      await NotificacaoDao().inserirNotificacao(
+        Notificacao(
+          titulo: 'Empréstimo realizado',
+          mensagem:
+          '"${widget.livro.titulo}" deve ser devolvido até ${_formatarData(previsao)}.',
+          tipo: 'emprestimo',
+          data: _formatarData(agora),
+        ),
+      );
 
-    if (mounted) {
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
+      navigator.pop();
+      messenger.showSnackBar(
         SnackBar(
           content: Text(
             'Livro emprestado! Devolução até ${_formatarData(previsao)}.',
           ),
         ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível emprestar o livro.')),
       );
     }
   }

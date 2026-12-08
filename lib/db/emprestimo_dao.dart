@@ -56,13 +56,15 @@ class EmprestimoDao {
     );
   }
 
-  Future<bool> estaEmprestado(String isbn) async {
-    if (isbn.isEmpty) return false;
+  Future<bool> estaEmprestado(String isbn, String titulo) async {
     Database db = await DbHelper().initDB();
+    final temIsbn = isbn.isNotEmpty;
     var result = await db.query(
       'EMPRESTIMO',
-      where: 'isbn=? AND dataDevolucao IS NULL',
-      whereArgs: [isbn],
+      where: temIsbn
+          ? 'isbn=? AND dataDevolucao IS NULL'
+          : 'tituloLivro=? AND dataDevolucao IS NULL',
+      whereArgs: [temIsbn ? isbn : titulo],
     );
     return result.isNotEmpty;
   }

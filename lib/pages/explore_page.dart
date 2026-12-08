@@ -137,12 +137,8 @@ class _ExploreState extends State<Explore> {
     return FutureBuilder<bool>(
       future: futureNotificacoes,
       builder: (context, snapshot) {
-        final naoLido = snapshot.data ?? false;
         return IconButton(
-          icon: Icon(
-            naoLido ? Icons.notifications : Icons.notifications_none,
-            size: 30,
-          ),
+          icon: Icon(Icons.notifications_none),
           onPressed: () async {
             await Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => const NotificacoesPage()),
