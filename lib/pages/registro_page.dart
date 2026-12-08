@@ -72,9 +72,10 @@ class _RegistroPageState extends State<RegistroPage> {
         const SnackBar(content: Text('Conta criada com sucesso!')),
       );
 
-      Navigator.push(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (context) => const Home()),
+            (route) => false,
       );
     } catch (e) {
       if (!mounted) return;

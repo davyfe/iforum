@@ -1,5 +1,5 @@
-import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geocoding/geocoding.dart';
 
 class Locais {
   static const LatLng campusArapiraca = LatLng(-9.745411, -36.631326);
@@ -17,7 +17,8 @@ class Locais {
     try {
       final List<Location> locations = await locationFromAddress(local);
       return LatLng(locations.first.latitude, locations.first.longitude);
-    } catch (_) {
+    } catch (e) {
+      print(e);
       return buscarFixo(local);
     }
   }
