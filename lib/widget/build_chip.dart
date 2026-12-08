@@ -15,6 +15,7 @@ class _BuildChipState extends State<BuildChip> {
   @override
   Widget build(BuildContext context) {
     return RawChip(
+
       label: widget.conteudo,
       side: const BorderSide(color: Colors.black26, width: 0.5),
       shape: const StadiumBorder(),

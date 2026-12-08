@@ -12,7 +12,6 @@ import '/provider/post_provider.dart';
 import 'package:provider/provider.dart';
 import '/provider/post_provider.dart';
 
-
 class Explore extends StatefulWidget {
   const Explore({super.key});
 
@@ -39,8 +38,7 @@ class _ExploreState extends State<Explore> {
   }
 
   void recarregar() {
-    setState(() {
-    });
+    setState(() {});
   }
 
   Future<bool> _verificarNotificacoes() async {
@@ -80,11 +78,13 @@ class _ExploreState extends State<Explore> {
             tooltip: 'Posts favoritos',
             icon: const Icon(Icons.favorite_border),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const FavoritosPostsPage()),
+              MaterialPageRoute(
+                builder: (context) => const FavoritosPostsPage(),
+              ),
             ),
           ),
-      _buildAction(),
-      ],
+          _buildAction(),
+        ],
       ),
       floatingActionButton: _buildFloatingActionButton(),
       body: Consumer<PostProvider>(
@@ -106,9 +106,9 @@ class _ExploreState extends State<Explore> {
               ),
             );
           }
-      return buildListView(lista);
-    },
-    ),
+          return buildListView(lista);
+        },
+      ),
     );
   }
 
@@ -153,13 +153,13 @@ class _ExploreState extends State<Explore> {
   FloatingActionButton _buildFloatingActionButton() {
     return FloatingActionButton(
       onPressed: () {
-      Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute(
-          builder: (context) => const CriarPost(),
-          fullscreenDialog: true,
-        ),
-      );
-    },
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+            builder: (context) => const CriarPost(),
+            fullscreenDialog: true,
+          ),
+        );
+      },
       backgroundColor: Cores.verde,
       shape: const CircleBorder(),
       elevation: 15,

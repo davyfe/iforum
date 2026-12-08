@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iforum/api/post_api.dart';
 import '/domain/post.dart';
 import '/db/post_dao.dart';
 
@@ -6,6 +7,7 @@ class PostProvider extends ChangeNotifier {
   // Lista privada: só esta classe mexe nela
   final List<Post> _favoritos = [];
   final PostDao _dao = PostDao();
+  final PostsApi _api = PostsApi();
 
   List<Post> posts = [];
   bool carregando = true;
@@ -13,7 +15,8 @@ class PostProvider extends ChangeNotifier {
 
   Future<void> carregarPosts() async {
     try {
-      posts = await _dao.listarPosts();
+
+      posts = await _api.listarPosts();
       erro = null;
     } catch (e) {
       erro = e.toString();

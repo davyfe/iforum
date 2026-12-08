@@ -5,7 +5,7 @@ import 'package:sqflite/sqflite.dart';
 class DbHelper {
   Future<Database> initDB() async {
     String path = await getDatabasesPath();
-    String dbName = 'iforum.db';
+    String dbName = 'iforum-v2.db';
 
     String dbPath = join(path, dbName);
 
