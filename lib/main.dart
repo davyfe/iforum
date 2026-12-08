@@ -9,7 +9,6 @@ void main() {
     MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => FavoriteProvider()),
-          ChangeNotifierProvider(create: (_) => PostProvider()),
           ChangeNotifierProvider(create: (_) => PostProvider()..carregarPosts()),
         ],
       child: MaterialApp(home: const SplashPage()),

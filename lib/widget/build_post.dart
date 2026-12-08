@@ -30,11 +30,6 @@ class _BuildPostState extends State<BuildPost> {
 
     return InkWell(
       onTap: () async {
-        final Geocoding geocoding = Geocoding();
-        List<Location> locations = await geocoding.locationFromAddress(
-          'Gronausestraat 710, Enschede',
-        );
-
         Navigator.push(
           context,
           MaterialPageRoute(
